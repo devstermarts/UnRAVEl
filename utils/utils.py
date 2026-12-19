@@ -1,5 +1,5 @@
-#### RAVE-Latent-Composition
-#### https://github.com/devstermarts/RAVE-Latent-Composition
+#### UnRAVEl
+#### https://codeberg.org/martstilde/UnRAVEl
 #### Author: Martin Heinze
 #### Year: 2026
 #### ----------
