@@ -1,5 +1,5 @@
 #### UnRAVEl
-#### https://github.com/devstermarts/UnRAVEl
+#### https://codeberg.org/martstilde/UnRAVEl
 #### Author: Martin Heinze
 #### Year: 2026
 #### ----------
@@ -20,6 +20,7 @@ from utils.gen_functions import (  # Various pattern generators
     p_gen_blender,
     p_gen_default,
     p_gen_fibo,
+    p_gen_lucas,
     p_gen_orale,
     p_gen_swapper,
 )
@@ -42,7 +43,7 @@ def arg_parser():
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
+        default=None,
         help="Seed for random generator.",
     )
     parser.add_argument(
@@ -85,7 +86,7 @@ def arg_parser():
         "--pattern",
         type=str,
         default="default",
-        choices=["fibo", "orale", "blender", "swapper", "default"],
+        choices=["lucas", "fibo", "orale", "blender", "swapper", "default"],
         help="Basic compositional patterns.",
     )
     parser.add_argument(
@@ -137,6 +138,7 @@ def generate(eval, args):
     print(f"Number of lat. dims in generated file(s): {lat_dims}")
 
     pattern_functions = {
+        "lucas": lambda data_array: p_gen_lucas(data_array, args.num_loops),
         "fibo": lambda data_array: p_gen_fibo(data_array, args.num_loops),
         "orale": lambda data_array: p_gen_orale(data_array, args.num_loops, std),
         "blender": lambda data_array1, data_array2: p_gen_blender(
@@ -159,7 +161,7 @@ def generate(eval, args):
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
             data_array = pattern_functions[args.pattern](data_array1, data_array2)
-        elif args.pattern in ["orale", "fibo"]:
+        elif args.pattern in ["orale", "fibo", "lucas"]:
             data_array = generate_data_array(
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
@@ -226,6 +228,10 @@ if __name__ == "__main__":
 
     if args.num_latents < 1:
         raise ValueError("Latents must be greater than 0.")
+    if args.seed is None:
+        rng = np.random.default_rng(42)  # Fix seed for reproducibility
+        args.seed = rng.integers(0, 2**32)
+        print(f"No seed provided. Using random seed: {args.seed}")
     if args.seed < 1:
         raise ValueError("Seed must be greater than 0.")
     if args.num_loops < 1:
@@ -242,9 +248,9 @@ if __name__ == "__main__":
     if not args.iqr and args.distribution == "iqr-uniform":
         print("'iqr-uniform' distribution only in conjunction with '--iqr'.")
         exit()
-    if args.pattern == "fibo" and args.num_latents < 55:
+    if args.pattern in("fibo", "lucas") and args.num_latents < 55 :
         print(
-            f"Latent length should be at least 55 for fibonacci pattern. Got {args.num_latents}"
+            f"Latent length should be at least 55 for fibonacci and lucas pattern. Got {args.num_latents}"
         )
         exit()
 

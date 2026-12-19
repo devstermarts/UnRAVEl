@@ -1,9 +1,10 @@
 #### UnRAVEl
-#### https://github.com/devstermarts/UnRAVEl
+#### https://codeberg.org/martstilde/UnRAVEl
 #### Author: Martin Heinze
 #### Year: 2026
 #### ----------
 
+from mpmath import identify
 import numpy as np
 
 
@@ -43,22 +44,34 @@ def d_gen_iqr_uniform(lower_bound, upper_bound, dp_length, lat_dims, rng):
 
 def p_gen_fibo(data_array, num_loops):
     """Generates array based on fibonacci sequence."""
-    fibo = np.empty((0, data_array.shape[1]))
-    h = 1
-    i = 1
-    while h <= data_array.shape[0]:  # To do: clip length to a fibonacci number
-        h = h + i
-        i = h - i
-        fibo = np.append(fibo, data_array[0:i,], axis=0).astype(np.float32)
+    fsequence = [1, 1]
+    while fsequence[-1] + fsequence[-2] <= data_array.shape[0]:
+        fsequence.append(fsequence[-1] + fsequence[-2])
+    print(f"Fibonacci sequence with values <= {data_array.shape[0]}: {fsequence}")
+    fibo = np.asarray(data_array, dtype=np.float32)
+    fibo = np.concatenate([fibo[:fnumber] for fnumber in fsequence if fnumber <= data_array.shape[0]], axis=0)
     fibo = np.tile(fibo, (num_loops, 1))  # Repeat the pattern num_loops times.
-    print(f"Total pattern length: {fibo.shape[0]}")
+    print(f"Total pattern length: {sum(fsequence)} * {num_loops} = {fibo.shape[0]}")
     return fibo
+
+
+def p_gen_lucas(data_array, num_loops):
+    """Generates array based on the Lucas number sequence."""
+    lsequence = [2, 1]
+    while lsequence[-1] + lsequence [-2] <= data_array.shape[0]:
+        lsequence.append(lsequence[-1] + lsequence [-2])
+    print(f"Lucas number sequence with values <= {data_array.shape[0]}: {lsequence}")
+    lucas = np.asarray(data_array, dtype=np.float32)
+    lucas = np.concatenate([lucas[:lnumber] for lnumber in lsequence if lnumber <= data_array.shape[0]], axis=0)
+    lucas = np.tile(lucas, (num_loops, 1)) # Repeat the pattern num_loops times.
+    print(f"Total pattern length: {sum(lsequence)} * {num_loops} = {lucas.shape[0]}")
+    return lucas
 
 
 def p_gen_orale(data_array, num_loops, std):
     """Builds a longer sequence based on a given array and value variations in a 3:1 pattern."""
     orale = np.empty((0, data_array.shape[1]))
-    rng = np.random.default_rng()
+    rng = np.random.default_rng(42)  # Fix seed for reproducibility
     data_array_edit = data_array - rng.uniform(-std, std, size=(1, data_array.shape[1]))
     seq1 = np.append(np.tile(data_array, (3, 1)), data_array_edit, axis=0)
     seq2 = seq1 + rng.uniform(-std, std, size=(1, data_array.shape[1]))
@@ -98,7 +111,7 @@ def p_gen_swapper(data_array1, data_array2, num_loops):
     if data_array1.shape != data_array2.shape:
         raise ValueError("Arrays must have the same shape.")
     swap = np.empty((0, data_array1.shape[1]))
-    rng = np.random.default_rng()
+    rng = np.random.default_rng(42)  # Fix seed for reproducibility
     for _ in range(data_array1.shape[0]):
         row = rng.integers(0, data_array1.shape[0])
         col = rng.integers(0, data_array1.shape[1])
