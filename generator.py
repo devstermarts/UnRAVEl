@@ -21,6 +21,7 @@ from utils.gen_functions import (  # Various pattern generators
     p_gen_default,
     p_gen_fibo,
     p_gen_lucas,
+    p_gen_eqtriangle,
     p_gen_orale,
     p_gen_swapper,
 )
@@ -86,7 +87,7 @@ def arg_parser():
         "--pattern",
         type=str,
         default="default",
-        choices=["lucas", "fibo", "orale", "blender", "swapper", "default"],
+        choices=["eqtriangle", "lucas", "fibo", "orale", "blender", "swapper", "default"],
         help="Basic compositional patterns.",
     )
     parser.add_argument(
@@ -138,6 +139,7 @@ def generate(eval, args):
     print(f"Number of lat. dims in generated file(s): {lat_dims}")
 
     pattern_functions = {
+        "eqtriangle": lambda data_array: p_gen_eqtriangle(data_array, args.num_loops),
         "lucas": lambda data_array: p_gen_lucas(data_array, args.num_loops),
         "fibo": lambda data_array: p_gen_fibo(data_array, args.num_loops),
         "orale": lambda data_array: p_gen_orale(data_array, args.num_loops, std),
@@ -161,7 +163,7 @@ def generate(eval, args):
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
             data_array = pattern_functions[args.pattern](data_array1, data_array2)
-        elif args.pattern in ["orale", "fibo", "lucas"]:
+        elif args.pattern in ["orale", "fibo", "lucas", "eqtriangle"]:
             data_array = generate_data_array(
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
@@ -276,7 +278,7 @@ if __name__ == "__main__":
         f"\nDone. {args.num_files} file(s) saved to '{args.output}'"
         f"\nPattern '{args.pattern}' used."
     )
-    if args.pattern != "fibo":
+    if args.pattern not in ("fibo", "lucas", "eqtriangle"):
         print(
             f"Base array length: {args.num_latents} data points"
             f"\nQuantized tempo: {(60 * (args.sample_rate / 2048) / args.num_latents):.2f} BPM"

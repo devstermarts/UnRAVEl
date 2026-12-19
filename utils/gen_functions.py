@@ -58,8 +58,8 @@ def p_gen_fibo(data_array, num_loops):
 def p_gen_lucas(data_array, num_loops):
     """Generates array based on the Lucas number sequence."""
     lsequence = [2, 1]
-    while lsequence[-1] + lsequence [-2] <= data_array.shape[0]:
-        lsequence.append(lsequence[-1] + lsequence [-2])
+    while lsequence[-1] + lsequence[-2] <= data_array.shape[0]:
+        lsequence.append(lsequence[-1] + lsequence[-2])
     print(f"Lucas number sequence with values <= {data_array.shape[0]}: {lsequence}")
     lucas = np.asarray(data_array, dtype=np.float32)
     lucas = np.concatenate([lucas[:lnumber] for lnumber in lsequence if lnumber <= data_array.shape[0]], axis=0)
@@ -67,6 +67,19 @@ def p_gen_lucas(data_array, num_loops):
     print(f"Total pattern length: {sum(lsequence)} * {num_loops} = {lucas.shape[0]}")
     return lucas
 
+def p_gen_eqtriangle(data_array, num_loops):
+    """Generates array based on triangular number sequence."""
+    n = 1
+    eqtsequence = [0]
+    while n * (n + 1) // 2 <= data_array.shape[0]:
+        eqtsequence.append(n * (n + 1) // 2)
+        n += 1
+    print(f"Triangular number sequence with values <= {data_array.shape[0]}: {eqtsequence}")
+    eq_triangle = np.asarray(data_array, dtype=np.float32)
+    eq_triangle = np.concatenate([eq_triangle[:tnumber] for tnumber in eqtsequence if tnumber <= data_array.shape[0]], axis=0)
+    eq_triangle = np.tile(eq_triangle, (num_loops, 1)) # Repeat the pattern num_loops times
+    print(f"Total pattern length: {sum(eqtsequence)} * {num_loops} = {eq_triangle.shape[0]}")
+    return eq_triangle
 
 def p_gen_orale(data_array, num_loops, std):
     """Builds a longer sequence based on a given array and value variations in a 3:1 pattern."""
