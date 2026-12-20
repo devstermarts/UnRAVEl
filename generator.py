@@ -7,6 +7,7 @@
 import argparse
 import datetime
 import os
+import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,9 +20,9 @@ from utils.gen_functions import (  # Various pattern generators
     d_gen_uniform,
     p_gen_blender,
     p_gen_default,
+    p_gen_eqtriangle,
     p_gen_fibo,
     p_gen_lucas,
-    p_gen_eqtriangle,
     p_gen_orale,
     p_gen_shifter,
     p_gen_swapper,
@@ -88,7 +89,16 @@ def arg_parser():
         "--pattern",
         type=str,
         default="default",
-        choices=["eqtriangle", "lucas", "fibo", "shifter", "orale", "blender", "swapper", "default"],
+        choices=[
+            "eqtriangle",
+            "lucas",
+            "fibo",
+            "shifter",
+            "orale",
+            "blender",
+            "swapper",
+            "default",
+        ],
         help="Basic compositional patterns.",
     )
     parser.add_argument(
@@ -120,7 +130,7 @@ def generate_data_array(
         )
     else:
         print("Distribution type not supported")
-        exit()
+        sys.exit()
 
 
 def generate(eval, args):
@@ -180,7 +190,7 @@ def generate(eval, args):
             data_array = pattern_functions[args.pattern](data_array)
         else:
             print("Not a pattern. Exiting.")
-            exit()
+            sys.exit()
 
         file_name = f"file_{file}_plot--seed_{args.seed}--IQR-{args.iqr}--DIST-{args.distribution}--LATENTS-{args.num_latents}.png"
         file_path = os.path.join(args.output, timestamp, file_name)
@@ -251,8 +261,8 @@ if __name__ == "__main__":
         sys.exit()
     if not args.iqr and args.distribution == "iqr-uniform":
         print("'iqr-uniform' distribution only in conjunction with '--iqr'.")
-        exit()
-    if args.pattern in("fibo", "lucas") and args.num_latents < 55 :
+        sys.exit()
+    if args.pattern in ("fibo", "lucas") and args.num_latents < 55:
         print(
             f"Latent length should be at least 55 for fibonacci and lucas pattern. Got {args.num_latents}"
         )

@@ -4,8 +4,9 @@
 #### Year: 2026
 #### ----------
 
-import numpy as np
 import sys
+
+import numpy as np
 
 
 def d_gen_correlation_based(mean, covar, dp_length, rng):
@@ -49,7 +50,10 @@ def p_gen_fibo(data_array, num_loops):
         fsequence.append(fsequence[-1] + fsequence[-2])
     print(f"Fibonacci sequence with values <= {data_array.shape[0]}: {fsequence}")
     fibo = np.asarray(data_array, dtype=np.float32)
-    fibo = np.concatenate([fibo[:fnumber] for fnumber in fsequence if fnumber <= data_array.shape[0]], axis=0)
+    fibo = np.concatenate(
+        [fibo[:fnumber] for fnumber in fsequence if fnumber <= data_array.shape[0]],
+        axis=0,
+    )
     fibo = np.tile(fibo, (num_loops, 1))  # Repeat the pattern num_loops times.
     print(f"Total pattern length: {sum(fsequence)} * {num_loops} = {fibo.shape[0]}")
     return fibo
@@ -62,8 +66,11 @@ def p_gen_lucas(data_array, num_loops):
         lsequence.append(lsequence[-1] + lsequence[-2])
     print(f"Lucas number sequence with values <= {data_array.shape[0]}: {lsequence}")
     lucas = np.asarray(data_array, dtype=np.float32)
-    lucas = np.concatenate([lucas[:lnumber] for lnumber in lsequence if lnumber <= data_array.shape[0]], axis=0)
-    lucas = np.tile(lucas, (num_loops, 1)) # Repeat the pattern num_loops times.
+    lucas = np.concatenate(
+        [lucas[:lnumber] for lnumber in lsequence if lnumber <= data_array.shape[0]],
+        axis=0,
+    )
+    lucas = np.tile(lucas, (num_loops, 1))  # Repeat the pattern num_loops times.
     print(f"Total pattern length: {sum(lsequence)} * {num_loops} = {lucas.shape[0]}")
     return lucas
 
@@ -75,11 +82,24 @@ def p_gen_eqtriangle(data_array, num_loops):
     while n * (n + 1) // 2 <= data_array.shape[0]:
         eqtsequence.append(n * (n + 1) // 2)
         n += 1
-    print(f"Triangular number sequence with values <= {data_array.shape[0]}: {eqtsequence}")
+    print(
+        f"Triangular number sequence with values <= {data_array.shape[0]}: {eqtsequence}"
+    )
     eq_triangle = np.asarray(data_array, dtype=np.float32)
-    eq_triangle = np.concatenate([eq_triangle[:tnumber] for tnumber in eqtsequence if tnumber <= data_array.shape[0]], axis=0)
-    eq_triangle = np.tile(eq_triangle, (num_loops, 1)) # Repeat the pattern num_loops times
-    print(f"Total pattern length: {sum(eqtsequence)} * {num_loops} = {eq_triangle.shape[0]}")
+    eq_triangle = np.concatenate(
+        [
+            eq_triangle[:tnumber]
+            for tnumber in eqtsequence
+            if tnumber <= data_array.shape[0]
+        ],
+        axis=0,
+    )
+    eq_triangle = np.tile(
+        eq_triangle, (num_loops, 1)
+    )  # Repeat the pattern num_loops times
+    print(
+        f"Total pattern length: {sum(eqtsequence)} * {num_loops} = {eq_triangle.shape[0]}"
+    )
     return eq_triangle
 
 
@@ -109,6 +129,7 @@ def p_gen_shifter(data_array, num_loops):
     print(f"Total pattern length: {shifter.shape[0]}")
     return shifter
 
+
 def p_gen_blender(data_array1, data_array2, num_loops):
     """Blends two arrays into each other by replacing single data points of one array with the corresponding data points of the other array.
     Repeat blended part 'num_loops' times."""
@@ -123,9 +144,9 @@ def p_gen_blender(data_array1, data_array2, num_loops):
     blend = np.concatenate(blend, axis=0).astype(np.float32)
 
     # Add these as output options later:
-    blend_rev = blend[::-1]
-    blend_mirror = blend[:, ::-1]
-    blend_rev_mirror = blend[::-1, ::-1]
+    # blend_rev = blend[::-1]
+    # blend_mirror = blend[:, ::-1]
+    # blend_rev_mirror = blend[::-1, ::-1]
 
     print(f"Total pattern length: {blend.shape[0]}")
     return blend
