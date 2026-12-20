@@ -23,6 +23,7 @@ from utils.gen_functions import (  # Various pattern generators
     p_gen_lucas,
     p_gen_eqtriangle,
     p_gen_orale,
+    p_gen_shifter,
     p_gen_swapper,
 )
 from utils.utils import eval_encodings, scan_dirs
@@ -87,7 +88,7 @@ def arg_parser():
         "--pattern",
         type=str,
         default="default",
-        choices=["eqtriangle", "lucas", "fibo", "orale", "blender", "swapper", "default"],
+        choices=["eqtriangle", "lucas", "fibo", "shifter", "orale", "blender", "swapper", "default"],
         help="Basic compositional patterns.",
     )
     parser.add_argument(
@@ -142,6 +143,7 @@ def generate(eval, args):
         "eqtriangle": lambda data_array: p_gen_eqtriangle(data_array, args.num_loops),
         "lucas": lambda data_array: p_gen_lucas(data_array, args.num_loops),
         "fibo": lambda data_array: p_gen_fibo(data_array, args.num_loops),
+        "shifter": lambda data_array: p_gen_shifter(data_array, args.num_loops),
         "orale": lambda data_array: p_gen_orale(data_array, args.num_loops, std),
         "blender": lambda data_array1, data_array2: p_gen_blender(
             data_array1, data_array2, args.num_loops
@@ -163,7 +165,7 @@ def generate(eval, args):
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
             data_array = pattern_functions[args.pattern](data_array1, data_array2)
-        elif args.pattern in ["orale", "fibo", "lucas", "eqtriangle"]:
+        elif args.pattern in ["shifter", "orale", "fibo", "lucas", "eqtriangle"]:
             data_array = generate_data_array(
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
@@ -246,7 +248,7 @@ if __name__ == "__main__":
         print(
             "'--iqr' can only be used in conjunction with 'normal' and 'iqr-uniform' distributions."
         )
-        exit()
+        sys.exit()
     if not args.iqr and args.distribution == "iqr-uniform":
         print("'iqr-uniform' distribution only in conjunction with '--iqr'.")
         exit()
@@ -254,7 +256,7 @@ if __name__ == "__main__":
         print(
             f"Latent length should be at least 55 for fibonacci and lucas pattern. Got {args.num_latents}"
         )
-        exit()
+        sys.exit()
 
     if os.path.isdir(args.input):
         files = scan_dirs(args.input, ".npy")  # Scan input directory for .npy files

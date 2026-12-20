@@ -4,8 +4,8 @@
 #### Year: 2026
 #### ----------
 
-from mpmath import identify
 import numpy as np
+import sys
 
 
 def d_gen_correlation_based(mean, covar, dp_length, rng):
@@ -13,7 +13,7 @@ def d_gen_correlation_based(mean, covar, dp_length, rng):
     eigvals = np.linalg.eigvals(covar)
     if np.any(eigvals < -1e-12):
         raise ValueError("Covariance matrix is not positive semi-definite.")
-        exit()
+        sys.exit()
     data_array = rng.multivariate_normal(mean, covar, size=(dp_length)).astype(
         np.float32
     )
@@ -67,6 +67,7 @@ def p_gen_lucas(data_array, num_loops):
     print(f"Total pattern length: {sum(lsequence)} * {num_loops} = {lucas.shape[0]}")
     return lucas
 
+
 def p_gen_eqtriangle(data_array, num_loops):
     """Generates array based on triangular number sequence."""
     n = 1
@@ -80,6 +81,7 @@ def p_gen_eqtriangle(data_array, num_loops):
     eq_triangle = np.tile(eq_triangle, (num_loops, 1)) # Repeat the pattern num_loops times
     print(f"Total pattern length: {sum(eqtsequence)} * {num_loops} = {eq_triangle.shape[0]}")
     return eq_triangle
+
 
 def p_gen_orale(data_array, num_loops, std):
     """Builds a longer sequence based on a given array and value variations in a 3:1 pattern."""
@@ -95,6 +97,17 @@ def p_gen_orale(data_array, num_loops, std):
     print(f"Total pattern length: {orale.shape[0]}")
     return orale
 
+
+def p_gen_shifter(data_array, num_loops):
+    """Circular windowing of a given array to create a longer sequence."""
+    shifter = np.asarray(data_array, dtype=np.float32)
+    a = shifter.shape[0]
+    offsets = np.arange(a)
+    windows = [shifter[(start + offsets) % a] for start in range(a)]
+    shifter = np.concatenate(windows, axis=0)
+    shifter = np.tile(shifter, (num_loops, 1))
+    print(f"Total pattern length: {shifter.shape[0]}")
+    return shifter
 
 def p_gen_blender(data_array1, data_array2, num_loops):
     """Blends two arrays into each other by replacing single data points of one array with the corresponding data points of the other array.
