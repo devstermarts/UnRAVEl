@@ -26,6 +26,7 @@ from utils.gen_functions import (  # Various pattern generators
     p_gen_orale,
     p_gen_shifter,
     p_gen_swapper,
+    p_gen_tshifter,
 )
 from utils.utils import eval_encodings, scan_dirs
 
@@ -94,6 +95,7 @@ def arg_parser():
             "lucas",
             "fibo",
             "shifter",
+            "tshifter",
             "orale",
             "blender",
             "swapper",
@@ -154,6 +156,7 @@ def generate(eval, args):
         "lucas": lambda data_array: p_gen_lucas(data_array, args.num_loops),
         "fibo": lambda data_array: p_gen_fibo(data_array, args.num_loops),
         "shifter": lambda data_array: p_gen_shifter(data_array, args.num_loops),
+        "tshifter": lambda data_array: p_gen_tshifter(data_array, args.num_loops),
         "orale": lambda data_array: p_gen_orale(data_array, args.num_loops, std),
         "blender": lambda data_array1, data_array2: p_gen_blender(
             data_array1, data_array2, args.num_loops
@@ -175,7 +178,14 @@ def generate(eval, args):
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )
             data_array = pattern_functions[args.pattern](data_array1, data_array2)
-        elif args.pattern in ["shifter", "orale", "fibo", "lucas", "eqtriangle"]:
+        elif args.pattern in [
+            "tshifter",
+            "shifter",
+            "orale",
+            "fibo",
+            "lucas",
+            "eqtriangle",
+        ]:
             data_array = generate_data_array(
                 args, mean, std, lower_bound, upper_bound, covar, lat_dims, rng
             )

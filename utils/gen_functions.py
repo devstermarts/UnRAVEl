@@ -130,6 +130,26 @@ def p_gen_shifter(data_array, num_loops):
     return shifter
 
 
+def p_gen_tshifter(data_array, num_loops):
+    """Generates a fixed pattern based on a given array by wrapping the array around itself with different starting points."""
+    tshifter = np.asarray(data_array, dtype=np.float32)
+    a = tshifter.shape[0]
+    # Define starting points (more or less arbitrary, but should be different enough to create a more interesting pattern)
+    t0 = 0
+    t1 = a // 4
+    t2 = a // 3
+    t3 = a // 2
+    # Define sequence
+    starts = (t0, t0, t1, t1, t0, t0, t1, t2, t0, t0, t1, t2, t3, t3, t2, t1)
+    offsets = np.arange(a)
+    tshifter = np.concatenate(
+        [tshifter[(start + offsets) % a] for start in starts], axis=0
+    )
+    tshifter = np.tile(tshifter, (num_loops, 1))  # Repeat the pattern num_loops times
+    print(f"Total pattern length: {tshifter.shape[0]}")
+    return tshifter
+
+
 def p_gen_blender(data_array1, data_array2, num_loops):
     """Blends two arrays into each other by replacing single data points of one array with the corresponding data points of the other array.
     Repeat blended part 'num_loops' times."""
